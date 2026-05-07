@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>⚔️ 技能五子棋 Web版</title>
+
+    <link rel="stylesheet" href="https://pyscript.net/releases/2023.11.1/core.css" />
+    <script type="module" src="https://pyscript.net/releases/2023.11.1/core.js"></script>
+
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #222; color: #fff; margin: 0; padding: 10px;}
+        h2 { margin: 10px 0; }
+
+        /* 游戏规则说明框 */
+        .instructions {
+            max-width: min(95vw, 500px);
+            margin: 0 auto 15px auto;
+            padding: 12px 15px;
+            background-color: rgba(255, 255, 255, 0.08);
+            border-left: 4px solid #FF9800;
+            border-radius: 4px;
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #ddd;
+            box-sizing: border-box;
+        }
+        .instructions .highlight { color: #FF9800; font-weight: bold; }
+
+        /* 响应式棋盘 */
+        #board {
+            display: grid;
+            grid-template-columns: repeat(11, 1fr);
+            grid-template-rows: repeat(11, 1fr);
+            width: min(95vw, 500px);
+            height: min(95vw, 500px);
+            margin: 15px auto;
+            background-color: #E6C280;
+            border: 3px solid #8B4513;
+        }
+        .cell {
+            border: 1px solid #8B4513;
+            display: flex; align-items: center; justify-content: center;
+            font-size: min(5.5vw, 28px);
+            cursor: pointer; box-sizing: border-box;
+            aspect-ratio: 1 / 1;
+        }
+
+        /* 控制面板 */
+        .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;}
+        button { padding: 10px 18px; font-size: 15px; cursor: pointer; border-radius: 6px; border: none; font-weight: bold;}
+        #btn-restart { background-color: #4CAF50; color: white; }
+        #btn-skill { background-color: #FF9800; color: white; }
+        button:disabled { background-color: #777; cursor: not-allowed; }
+
+        /* 状态栏：修复串行问题，改为自适应高度和字体 */
+        #status {
+            font-size: clamp(14px, 4vw, 18px); /* 字体大小在14px到18px之间根据屏幕自动缩放 */
+            font-weight: bold;
+            color: #4CAF50;
+            margin: 10px auto;
+            min-height: 25px; /* 取消固定高度，改用最小高度 */
+            height: auto;     /* 允许自动换行撑开 */
+            max-width: 95vw;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        /* 加载动画 */
+        #loading { color: #FF9800; font-size: 14px; margin-top: 10px;}
+    </style>
+</head>
+<body>
+    <h2>⚔️ 技能五子棋</h2>
+
+    <div class="instructions">
+        “传统的五子棋就是把五个子连成一条线, 好无趣, 好无聊.”<br>
+        而“技能五子棋”, 顾名思义, 就是在五子棋的基础上加入了技能。在本次实验中, 你的智能体除了能够下棋以外, 每一局还可以释放一次技能: <b>"无中生有"</b>。<br>
+        该技能能够额外指定一个位置, 使得对手在下一回合不得将棋子下在这个位置上。如果将棋子下在不合法的位置 (任何已经有棋子或对手释放技能的位置), 都会被直接判负。<br>
+        <span class="highlight">【注意：可以将技能释放在任何位置（包括对手的技能点处）】</span><br>
+        无论技能释放的位置有没有棋子, 只要释放技能, 技能使用的次数都会被消耗。
+    </div>
+
+    <div class="controls">
+        <button id="btn-restart">🔄 重新开始</button>
+        <button id="btn-skill">🌟 释放【无中生有】</button>
+    </div>
+
+    <div id="status">⏳ 正在下载 Python 环境和 AI，请稍候...</div>
+    <div id="board"></div>
+    <div id="loading">首次打开需下载 Numpy 库，请耐心等待 3~5 秒</div>
+
+    <py-config>
+        packages = ["numpy"]
+        [[fetch]]
+        files = ["gomoku.py", "agent.py", "student.py"]
+    </py-config>
+
+    <py-script src="main.py"></py-script>
+</body>
+</html>
